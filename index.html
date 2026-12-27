@@ -1,5 +1,74 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{max-width:640px;margin:40px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;color:#3d2030;background:#fef1f7}a{color:#8a2a55}</style><title>Words</title>
-<h1>Words</h1>
-<p>Words is a desktop writing app for personal use. You can write and format documents, and save them on your own computer.</p>
-<p>If you choose to sign in with Google, the documents you switch on are kept in a <b>Words</b> folder in your own Google Drive, so you can open them on another computer. You can encrypt any of them with a passphrase.</p>
-<p><a href="privacy.html">Privacy policy</a></p>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words</title>
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<main>
+<header class="hero">
+  <div>
+    <h1>Words</h1>
+    <p>Words is a desktop writing app for personal use. You can write and format documents, and save them on your own computer.</p>
+    <a class="btn" href="#try">See how it works</a>
+  </div>
+  <button id="bunny" aria-label="Pet the bunny"><img src="bunny.png" alt="A smiling bunny notepad with a pencil" width="320" height="320"></button>
+</header>
+
+<section id="try" class="win">
+  <div class="tabs" role="group" aria-label="Demo choices">
+    <button data-t="write" aria-pressed="true">Write</button>
+    <button data-t="sync" aria-pressed="false">Sync</button>
+    <button data-t="lock" aria-pressed="false">Encrypt</button>
+  </div>
+  <div class="page">
+    <p id="typed" aria-live="polite"></p>
+  </div>
+</section>
+
+<section>
+  <h2>Your documents, your choice</h2>
+  <p>If you choose to sign in with Google, the documents you switch on are kept in a <b>Words</b> folder in your own Google Drive, so you can open them on another computer. You can encrypt any of them with a passphrase.</p>
+</section>
+<footer><a href="privacy.html">Privacy policy</a></footer>
+</main>
+<script>
+const text={
+ write:"Dear diary, today I wrote a few words. They are saved right here on my computer.",
+ sync:"Switch a document on and a copy goes to the Words folder in your own Google Drive.",
+ lock:"With a passphrase, the Drive copy is encrypted on your computer before it is uploaded."};
+const out=document.getElementById('typed'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer;
+function type(s){
+  clearInterval(timer); let i=calm?s.length:0; out.textContent=s.slice(0,i);
+  timer=setInterval(()=>{ out.textContent=s.slice(0,++i); if(i>=s.length) clearInterval(timer) },35);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  type(text[b.dataset.t]);
+});
+type(text.write);
+
+function burst(x,y,n,ch){
+  if(calm) return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i'); p.className='bit '+ch;
+    p.style.left=x+'px'; p.style.top=y+'px';
+    p.style.setProperty('--x',(Math.random()*160-80)+'px');
+    p.style.setProperty('--y',(-40-Math.random()*90)+'px');
+    document.body.append(p); p.onanimationend=()=>p.remove();
+  }
+}
+const bunny=document.getElementById('bunny');
+bunny.onclick=()=>{
+  bunny.classList.remove('hop'); void bunny.offsetWidth; bunny.classList.add('hop');
+  const r=bunny.getBoundingClientRect();
+  burst(r.left+r.width/2+scrollX, r.top+r.height/3+scrollY, 12, 'heart');
+};
+let last=0;
+addEventListener('pointermove',e=>{
+  if(e.timeStamp-last>90){ last=e.timeStamp; burst(e.pageX,e.pageY,1,'spark') }
+});
+</script>
+</html>
